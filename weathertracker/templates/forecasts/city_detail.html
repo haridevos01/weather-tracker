@@ -1,0 +1,52 @@
+{% extends "forecasts/base.html" %}
+{% block title %}{{ city }} — Weather Tracker{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:16px;">
+  <div class="row">
+    <div>
+      <h2 style="margin:0">{{ city }}</h2>
+      <div class="pill">Updated {{ city.last_refreshed|timesince }} ago</div>
+    </div>
+    <div><a href="{% url 'city-list' %}">← Back to cities</a></div>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:16px;">
+  <canvas id="tempChart" height="120"></canvas>
+</div>
+
+<div class="grid">
+  {% for f in forecasts %}
+  <div class="card">
+    <div style="font-weight:600">{{ f.date }}</div>
+    <div style="margin:6px 0">{{ f.description }}</div>
+    <div>Min: {{ f.temp_min_c }}°C · Max: {{ f.temp_max_c }}°C</div>
+  </div>
+  {% endfor %}
+</div>
+
+<script>
+  const labels = [{% for f in forecasts %}"{{ f.date }}",{% endfor %}];
+  const minSeries = [{% for f in forecasts %}{{ f.temp_min_c }},{% endfor %}];
+  const maxSeries = [{% for f in forecasts %}{{ f.temp_max_c }},{% endfor %}];
+
+  new Chart(document.getElementById('tempChart').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Min (°C)', data: minSeries, tension: 0.3 },
+        { label: 'Max (°C)', data: maxSeries, tension: 0.3 }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'top' } },
+      scales: {
+        x: { grid: { display: false } },
+        y: { beginAtZero: false }
+      }
+    }
+  });
+</script>
+{% endblock %}

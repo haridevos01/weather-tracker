@@ -1,0 +1,32 @@
+{% extends "forecasts/base.html" %}
+{% block title %}Cities — Weather Tracker{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:16px;">
+  <form method="post" class="row">
+    {% csrf_token %}
+    {{ form.name }}
+    <button type="submit">Add / Update City</button>
+  </form>
+  <div style="margin-top:8px" class="pill">Tip: try "Chennai", "Mumbai", "Bengaluru"</div>
+</div>
+
+<div class="grid">
+  {% for c in cities %}
+  <a class="card" href="{% url 'city-detail' city_id=c.id %}">
+    <div class="row">
+      <div>
+        <div style="font-weight:600; font-size:18px">{{ c.name }}{% if c.country %}, {{ c.country }}{% endif %}</div>
+        <div class="pill">Lat {{ c.latitude }}, Lon {{ c.longitude }}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:12px; color:#9fb3c8;">
+          {% if c.last_refreshed %}Refreshed: {{ c.last_refreshed|timesince }} ago{% else %}Never refreshed{% endif %}
+        </div>
+      </div>
+    </div>
+  </a>
+  {% empty %}
+  <div class="card">No cities yet—add your first above.</div>
+  {% endfor %}
+</div>
+{% endblock %}
